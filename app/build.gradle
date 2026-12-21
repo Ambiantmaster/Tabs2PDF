@@ -1,18 +1,34 @@
 plugins { id 'com.android.application' }
+def ksProps = new Properties()
+def ksFile = rootProject.file('keystore.properties')
+if (ksFile.exists()) ksFile.withInputStream { ksProps.load(it) }
 android {
     namespace 'com.tabs.pdf'
     compileSdk 36
     defaultConfig {
-        applicationId 'com.tabs.pdf'
+        applicationId 'io.github.ambiantmaster.tabs2pdf'
         minSdk 26
         targetSdk 35
-        versionCode 8
-        versionName '2.0-ocr'
+        versionCode 9
+        versionName '2.1.0'
     }
-    androidResources {
-        noCompress += 'traineddata'
+    androidResources { noCompress += 'traineddata' }
+    signingConfigs {
+        release {
+            if (ksFile.exists()) {
+                storeFile file(ksProps['storeFile'])
+                storePassword ksProps['storePassword']
+                keyAlias ksProps['keyAlias']
+                keyPassword ksProps['keyPassword']
+            }
+        }
     }
-    buildTypes { release { minifyEnabled false } }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ksFile.exists()) signingConfig signingConfigs.release
+        }
+    }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
